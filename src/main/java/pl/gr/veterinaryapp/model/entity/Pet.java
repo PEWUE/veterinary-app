@@ -1,6 +1,9 @@
 package pl.gr.veterinaryapp.model.entity;
 
+import lombok.Builder;
 import lombok.Data;
+import pl.gr.veterinaryapp.model.dto.PetRequestDto;
+import pl.gr.veterinaryapp.validator.ClientValidator;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -13,6 +16,7 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 @Data
+@Builder
 @Entity
 @Table(name = "pets")
 public class Pet {
@@ -30,4 +34,13 @@ public class Pet {
     @ManyToOne
     @JoinColumn(name = "client_id", referencedColumnName = "id", nullable = false)
     private Client client;
+
+    public static Pet create(PetRequestDto petRequestDto, Animal animal, Client client) {
+        return Pet.builder()
+                .name(petRequestDto.getName())
+                .birthDate(petRequestDto.getBirthDate())
+                .animal(animal)
+                .client(client)
+                .build();
+    }
 }

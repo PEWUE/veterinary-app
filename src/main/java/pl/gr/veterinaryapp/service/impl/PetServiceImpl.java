@@ -15,6 +15,7 @@ import pl.gr.veterinaryapp.repository.AnimalRepository;
 import pl.gr.veterinaryapp.repository.ClientRepository;
 import pl.gr.veterinaryapp.repository.PetRepository;
 import pl.gr.veterinaryapp.service.PetService;
+import pl.gr.veterinaryapp.validator.PetValidator;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -50,13 +51,7 @@ public class PetServiceImpl implements PetService {
     @Transactional
     @Override
     public Pet createPet(User user, PetRequestDto petRequestDto) {
-        if (petRequestDto.getName() == null) {
-            throw new IncorrectDataException("Name cannot be null.");
-        }
-
-        if (petRequestDto.getBirthDate() == null) {
-            throw new IncorrectDataException("Birth date cannot be null.");
-        }
+        PetValidator.validateCreatePet(petRequestDto);
 
         Animal animal = animalRepository.findById(petRequestDto.getAnimalId())
                 .orElseThrow(() -> new IncorrectDataException("Wrong animal id."));
@@ -67,11 +62,7 @@ public class PetServiceImpl implements PetService {
             throw new ResourceNotFoundException("User don't have access to this pet");
         }
 
-        var newPet = new Pet();
-        newPet.setName(petRequestDto.getName());
-        newPet.setBirthDate(petRequestDto.getBirthDate());
-        newPet.setAnimal(animal);
-        newPet.setClient(client);
+        var newPet = Pet.create(petRequestDto, animal, client);
 
         return petRepository.save(newPet);
     }
