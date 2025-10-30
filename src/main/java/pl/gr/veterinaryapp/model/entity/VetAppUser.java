@@ -1,6 +1,9 @@
 package pl.gr.veterinaryapp.model.entity;
 
+import lombok.Builder;
 import lombok.Data;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import pl.gr.veterinaryapp.model.dto.UserDto;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -13,6 +16,7 @@ import javax.validation.constraints.NotNull;
 
 @Entity
 @Data
+@Builder
 @Table(name = "users")
 public class VetAppUser {
 
@@ -30,4 +34,12 @@ public class VetAppUser {
 
     @NotNull
     private String username;
+
+    public static VetAppUser create(UserDto user, PasswordEncoder encoder) {
+        return VetAppUser.builder()
+                .username(user.getUsername())
+                .password(encoder.encode(user.getPassword()))
+                .role(new Role(user.getRole()))
+                .build();
+    }
 }

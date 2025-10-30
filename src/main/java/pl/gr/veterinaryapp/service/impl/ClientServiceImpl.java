@@ -12,6 +12,7 @@ import pl.gr.veterinaryapp.model.entity.VetAppUser;
 import pl.gr.veterinaryapp.repository.ClientRepository;
 import pl.gr.veterinaryapp.repository.UserRepository;
 import pl.gr.veterinaryapp.service.ClientService;
+import pl.gr.veterinaryapp.validator.ClientValidator;
 
 import java.util.List;
 
@@ -25,7 +26,6 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public Client getClientById(long id) {
-        System.out.println("XXX");
         return clientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Wrong id."));
     }
@@ -38,9 +38,7 @@ public class ClientServiceImpl implements ClientService {
     @Transactional
     @Override
     public Client createClient(ClientRequestDto clientRequestDTO) {
-        if (clientRequestDTO.getSurname() == null || clientRequestDTO.getName() == null) {
-            throw new IncorrectDataException("Name and Surname should not be null.");
-        }
+        ClientValidator.validateCreateClient(clientRequestDTO);
 
         VetAppUser user = userRepository.findByUsername(clientRequestDTO.getUsername())
                 .orElse(null);

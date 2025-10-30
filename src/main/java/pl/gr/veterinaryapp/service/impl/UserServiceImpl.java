@@ -40,10 +40,7 @@ public class UserServiceImpl implements UserService {
                 .ifPresent(u -> {
                     throw new IncorrectDataException("Username exists.");
                 });
-        VetAppUser newVetAppUser = new VetAppUser();
-        newVetAppUser.setUsername(user.getUsername());
-        newVetAppUser.setPassword(encoder.encode(user.getPassword()));
-        newVetAppUser.setRole(new Role(user.getRole()));
+        VetAppUser newVetAppUser = VetAppUser.create(user, encoder);
         return userRepository.save(newVetAppUser);
     }
 

@@ -10,6 +10,7 @@ import pl.gr.veterinaryapp.model.dto.VetRequestDto;
 import pl.gr.veterinaryapp.model.entity.Vet;
 import pl.gr.veterinaryapp.repository.VetRepository;
 import pl.gr.veterinaryapp.service.VetService;
+import pl.gr.veterinaryapp.validator.VetValidator;
 
 import java.util.List;
 
@@ -34,9 +35,7 @@ public class VetServiceImpl implements VetService {
     @Transactional
     @Override
     public Vet createVet(VetRequestDto vetRequestDTO) {
-        if (vetRequestDTO.getSurname() == null || vetRequestDTO.getName() == null) {
-            throw new IncorrectDataException("Name and Surname cannot be null.");
-        }
+        VetValidator.validateCreateVet(vetRequestDTO);
         return vetRepository.save(mapper.map(vetRequestDTO));
     }
 

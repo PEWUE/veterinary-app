@@ -21,3 +21,5 @@ services:
       POSTGRES_DB: mydb
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 123
+    volumes:
+      - veterinary-app-data:/var/lib/postgresql/data
